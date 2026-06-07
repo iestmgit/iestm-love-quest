@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>IESTM Love Quest | دیالوگ عاشقانه</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+        body {
+            background: linear-gradient(145deg, #1a0f2e, #0c0b1a);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Vazirmatn', 'Courier New', monospace;
+            padding: 10px;
+        }
+        .game-container {
+            background: #000000aa;
+            border-radius: 32px;
+            padding: 12px;
+            backdrop-filter: blur(6px);
+        }
+        canvas {
+            display: block;
+            margin: 0 auto;
+            border-radius: 20px;
+            box-shadow: 0 0 0 3px #ff66cc, 0 0 0 8px #3a1a2c;
+            width: 100%;
+            height: auto;
+            cursor: pointer;
+        }
+        .info-panel {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 12px;
+            background: #2a1a3acc;
+            padding: 8px 15px;
+            border-radius: 50px;
+            flex-wrap: wrap;
+            gap: 10px;
+            color: #ffccdd;
+            font-weight: bold;
+        }
+        .info-panel div, select, button {
+            background: #000000aa;
+            padding: 5px 14px;
+            border-radius: 40px;
+        }
+        select, button {
+            border: none;
+            cursor: pointer;
+            font-family: monospace;
+            color: #ffdd99;
+            background: #7a2e5f;
+        }
+        button { background: #ff8800; color: white; }
+        .story-box {
+            text-align: center;
+            margin-bottom: 12px;
+            background: #ffdddd22;
+            border-radius: 40px;
+            padding: 10px;
+            font-size: 0.9rem;
+            color: #ffccaa;
+            backdrop-filter: blur(8px);
+            font-weight: bold;
+        }
+        .touch-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 12px;
+        }
+        .touch-btn {
+            background: #2c2c2ccc;
+            border: 2px solid #ff99cc;
+            color: #ff99cc;
+            font-size: 1.3rem;
+            padding: 6px 22px;
+            border-radius: 50px;
+            cursor: pointer;
+            text-align: center;
+        }
+        .touch-btn:active { background: #ff99cc; color: #2c2c2c; }
+        
+        /* استایل دیالوگ اول (زن و مرد به ترتیب) */
+        .dialog-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            backdrop-filter: blur(10px);
+            font-family: 'Vazirmatn', monospace;
+        }
+        .dialog-card {
+            background: linear-gradient(145deg, #2a1a3a, #1a0a2a);
+            max-width: 500px;
+            width: 85%;
+            padding: 25px;
+            border-radius: 50px;
+            text-align: center;
+            color: #ffddcc;
+            border: 2px solid #ff99cc;
+            box-shadow: 0 0 50px #ff44aa55;
+            animation: fadeIn 0.5s ease;
+        }
+        .dialog-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid gold;
+            margin-bottom: 15px;
+            background: #2a1a3a;
+        }
+        .dialog-name {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #ffaa88;
+            margin-bottom: 10px;
+        }
+        .dialog-text {
+            font-size: 1rem;
+            line-height: 1.6;
+            margin: 15px 0;
+            background: #00000066;
+            padding: 15px;
+            border-radius: 30px;
+        }
+        .dialog-next {
+            background: #ff66aa;
+            padding: 10px 30px;
+            border-radius: 40px;
+            color: white;
+            font-size: 1.1rem;
+            cursor: pointer;
+            border: none;
+            margin-top: 10px;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        .end-modal {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 3000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            backdrop-filter: blur(10px);
+        }
+        .end-modal img {
+            max-width: 90%;
+            max-height: 70%;
+            border-radius: 30px;
+            box-shadow: 0 0 30px #ff66cc;
+            border: 3px solid gold;
+        }
+        .end-modal video {
+            max-width: 90%;
+            max-height: 70%;
+            border-radius: 30px;
+            box-shadow: 0 0 30px #ff66cc;
+            display: none;
+        }
+        .close-end {
+            margin-top: 20px;
+            background: #ff66aa;
+            padding: 10px 30px;
+            border-radius: 40px;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            border: none;
+        }
+        @media (max-width: 700px) {
+            .info-panel { font-size: 0.65rem; }
+            .story-box { font-size: 0.7rem; }
+            .touch-btn { font-size: 1rem; padding: 5px 12px; }
+            .dialog-text { font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- دیالوگ اول: زن (نامزد ایستم) -->
+<div id="dialogWoman" class="dialog-overlay">
+    <div class="dialog-card">
+        <img class="dialog-avatar" id="womanAvatar" src="https://upload.wikimedia.org/wikipedia/commons/4/44/%D8%A7%DB%8C%D8%B3%D8%AA%D9%85_%D9%86%D8%A7%D9%85%D8%B2%D8%AF.png?_=20260607105522" alt="نامزد ایستم">
+        <div class="dialog-name">🌸 نامزد ایستم 🌸</div>
+        <div class="dialog-text">
+            «سلام عزیزم... من عاشق ایستم هستم. اون یه پسر فوقالعاده‌ست، با اون لوگوی قشنگش و دل بزرگش...<br><br>
+            ولی راستش... ما برای شروع زندگیمون پول نداریم. نه خونه، نه ماشین، نه حتی یه حلقه نامزدی ساده! 😢<br><br>
+            من هر روز منتظرم که بیاد خواستگاری، اما میدونم پول نداره. اگه توی ۲۰ مرحله بهش کمک کنی پول جمع کنه و مهر منو به ۱۰۰٪ برسونه، شاید بتونیم با هم ازدواج کنیم... 💍<br><br>
+            لطفاً کمکش کن...»
+        </div>
+        <button class="dialog-next" id="nextToMan">🎤 ادامه ماجرا 🎤</button>
+    </div>
+</div>
+
+<!-- دیالوگ دوم: مرد (ایستم) -->
+<div id="dialogMan" class="dialog-overlay" style="display: none;">
+    <div class="dialog-card">
+        <img class="dialog-avatar" id="manAvatar" src="https://upload.wikimedia.org/wikipedia/commons/4/44/Logo_of_iestm_company.jpg?_=20260601080736" alt="ایستم">
+        <div class="dialog-name">💪 ایستم 💪</div>
+        <div class="dialog-text">
+            «آره راست میگه... من عاشقشم، ولی وضع مالی ندارم. پول خواستگاری، خونه، حلقه‌ی نامزدی... هیچکدوم رو ندارم 😔<br><br>
+            ولی من یه برنامه‌نویسم! میتونم از پس هر مشکلی بربیام. توی این ۲۰ مرحله، من سکه جمع می‌کنم، هدیه‌های عاشقانه پیدا می‌کنم و مهر اون رو به ۱۰۰٪ می‌رسونم.<br><br>
+            اگه کمکم کنی، قول میدم برم خواستگاری و بالاخره باهاش ازدواج کنم! ❤️<br><br>
+            بیا بریم پول دربیاریم...»
+        </div>
+        <button class="dialog-next" id="startGameBtn">🚀 شروع ماجراجویی 🚀</button>
+    </div>
+</div>
+
+<div class="end-modal" id="endModal">
+    <img id="endImage" src="https://gapgpt.app/media-f1/server_files/f4f8eda7-99a3-4122-b044-c7b4c339f9fb.png" alt="پایان بازی">
+    <video id="endVideo" src="https://gapgpt.app/media-f1/server_files/c67fabb0-d821-4274-a9c2-2d507ca11e5f.mp4" controls></video>
+    <button class="close-end" id="closeEndBtn">بستن</button>
+</div>
+
+<div>
+    <div class="game-container">
+        <div class="story-box" id="storyText">
+            💖 ایستم باید ۲۰ مرحله رو رد کنه و مهر نامزدش رو به ۱۰۰٪ برسونه... 💖
+        </div>
+        <canvas id="gameCanvas" width="900" height="500"></canvas>
+        <div class="info-panel">
+            <div>💍 مرحله <span id="stageNum">1</span>/20</div>
+            <div>💰 سکه: <span id="coinCount">0</span>/<span id="totalCoins">0</span></div>
+            <div>❤️ جان: <span id="healthCount">3</span></div>
+            <div>💝 مهر عشق: <span id="loveMeter">0</span>%</div>
+            <select id="stageSelect"></select>
+            <button id="gotoStageBtn">برو</button>
+            <button id="restartBtn">🔁 از اول</button>
+        </div>
+        <div class="touch-controls">
+            <div class="touch-btn" data-action="left">◀ چپ</div>
+            <div class="touch-btn" data-action="right">▶ راست</div>
+            <div class="touch-btn" data-action="jump">⭐ پرش</div>
+        </div>
+        <div style="text-align:center; font-size:10px; margin-top:8px; color:#cc99aa;">←→ / A D &nbsp;&nbsp; ↑ / SPACE برای پرش</div>
+    </div>
+</div>
+
+<script>
+(function(){
+    // مدیریت دیالوگ‌ها
+    const dialogWomanDiv = document.getElementById('dialogWoman');
+    const dialogManDiv = document.getElementById('dialogMan');
+    const nextToManBtn = document.getElementById('nextToMan');
+    const startGameBtn = document.getElementById('startGameBtn');
+    
+    // مرحله اول: نمایش دیالوگ زن
+    // مرحله دوم بعد از کلیک روی nextToMan: دیالوگ مرد نمایش داده می‌شه
+    nextToManBtn.onclick = () => {
+        dialogWomanDiv.style.display = 'none';
+        dialogManDiv.style.display = 'flex';
+    };
+    
+    let gameStarted = false;
+    
+    startGameBtn.onclick = () => {
+        dialogManDiv.style.display = 'none';
+        if(!gameStarted) {
+            gameStarted = true;
+            loadStage(currentStage);
+            requestAnimationFrame(loop);
+        }
+    };
+    
+    // المان‌های مدال پایان
+    const endModal = document.getElementById('endModal');
+    const endImage = document.getElementById('endImage');
+    const endVideo = document.getElementById('endVideo');
+    const closeEndBtn = document.getElementById('closeEndBtn');
+    
+    function showEnding() {
+        gameRunning = false;
+        winFlag = true;
+        endModal.style.display = 'flex';
+        endImage.style.display = 'block';
+        endVideo.style.display = 'none';
+        endVideo.pause();
+        endVideo.currentTime = 0;
+        
+        setTimeout(() => {
+            endImage.style.display = 'none';
+            endVideo.style.display = 'block';
+            endVideo.play();
+        }, 5000);
+    }
+    
+    closeEndBtn.onclick = () => {
+        endModal.style.display = 'none';
+        endVideo.pause();
+        if(confirm("بازی رو از اول شروع می‌کنی؟")) {
+            lovePercent = 0;
+            currentStage = 1;
+            loadStage(1);
+            updateLoveUI();
+        }
+    };
+    
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const W = 900, H = 500;
+    canvas.width = W; canvas.height = H;
+    
+    // بارگذاری لوگو و عکس نامزد (برای داخل بازی)
+    const playerImage = new Image();
+    playerImage.src = "https://upload.wikimedia.org/wikipedia/commons/4/44/Logo_of_iestm_company.jpg?_=20260601080736";
+    let logoLoaded = false;
+    playerImage.onload = () => { logoLoaded = true; };
+    
+    const loverImage = new Image();
+    loverImage.src = "https://upload.wikimedia.org/wikipedia/commons/4/44/%D8%A7%DB%8C%D8%B3%D8%AA%D9%85_%D9%86%D8%A7%D9%85%D8%B2%D8%AF.png?_=20260607105522";
+    let loverLoaded = false;
+    loverImage.onload = () => { loverLoaded = true; };
+    
+    let gameRunning = true;
+    let winFlag = false;
+    let currentStage = 1;
+    let cameraX = 0;
+    let lovePercent = 0;
+    let levelWidth = 2200;
+    
+    let player = {
+        x: 80, y: H - 90, w: 40, h: 40,
+        vx: 0, vy: 0, onGround: true,
+        health: 3, invincibleTimer: 0,
+        powerUp: false, powerTimer: 0
+    };
+    
+    const GRAVITY = 1200, JUMP = -400, ACC = 1100, MAX_SPEED = 320, FRICTION = 0.88;
+    
+    let stages = {};
+    function buildStages(){
+        for(let s=1; s<=20; s++){
+            let diff = 1 + (s-1)*0.1;
+            let platforms = [
+                { x: 0, y: H-50, w: 400, h: 50 },
+                { x: 430, y: H-50, w: 350, h: 50 },
+                { x: 810, y: H-50, w: 380, h: 50 },
+                { x: 1220, y: H-50, w: 420, h: 50 },
+                { x: 1670, y: H-50, w: 550, h: 50 }
+            ];
+            if(s>1) platforms.push({ x: 250, y: H-120, w: 80, h: 20 });
+            if(s>3) platforms.push({ x: 580, y: H-150, w: 80, h: 20 });
+            if(s>5) platforms.push({ x: 950, y: H-130, w: 80, h: 20 });
+            if(s>7) platforms.push({ x: 1300, y: H-170, w: 80, h: 20 });
+            if(s>9) platforms.push({ x: 1550, y: H-140, w: 80, h: 20 });
+            if(s>12) platforms.push({ x: 1800, y: H-190, w: 80, h: 20 });
+            
+            let enemies = [];
+            let enemyCount = Math.floor(2 + diff);
+            for(let i=0;i<enemyCount;i++){
+                let x = 150 + Math.random() * 1800;
+                enemies.push({ x: x, y: H-55, w: 30, h: 30, dir: (Math.random()>0.5?1:-1), speed: 35+Math.random()*20 });
+            }
+            
+            let coins = [];
+            let coinCount = 6 + Math.floor(diff*1.5);
+            for(let i=0;i<coinCount;i++){
+                let x = 80 + Math.random() * 1900;
+                let y = H - 80 - Math.random() * 200;
+                coins.push({ x, y, w: 14, h: 14, collected: false, value: 10 });
+            }
+            
+            let specials = [];
+            if(s===1) specials.push({ x: 400, y: H-95, w: 35, h: 35, collected: false, name: "حلقه نامزدی", love: 20 });
+            if(s===5) specials.push({ x: 1000, y: H-140, w: 35, h: 35, collected: false, name: "دسته گل سرخ", love: 15 });
+            if(s===10) specials.push({ x: 1500, y: H-170, w: 35, h: 35, collected: false, name: "جعبه شکلات", love: 15 });
+            if(s===15) specials.push({ x: 700, y: H-150, w: 35, h: 35, collected: false, name: "گردنبند طلا", love: 20 });
+            if(s===20) specials.push({ x: 1900, y: H-110, w: 45, h: 45, collected: false, name: "حلقه ازدواج", love: 30 });
+            
+            stages[s] = {
+                platforms, enemies, coins, specials,
+                startX: 70, startY: H-90,
+                endX: 2050, endY: H-50,
+                width: 2200
+            };
+        }
+    }
+    buildStages();
+    
+    let currentPlatforms = [], currentEnemies = [], currentCoins = [], currentSpecials = [];
+    let endPoint = { x: 2050, y: H-50 };
+    
+    function updateLoveUI(){
+        let displayLove = Math.min(100, Math.floor(lovePercent));
+        document.getElementById('loveMeter').innerText = displayLove;
+        if(lovePercent >= 100 && !winFlag && gameRunning){
+            showEnding();
+        }
+    }
+    
+    function loadStage(stage){
+        let data = stages[stage];
+        if(!data) return;
+        currentPlatforms = JSON.parse(JSON.stringify(data.platforms));
+        currentEnemies = JSON.parse(JSON.stringify(data.enemies));
+        currentCoins = JSON.parse(JSON.stringify(data.coins));
+        currentSpecials = JSON.parse(JSON.stringify(data.specials));
+        levelWidth = data.width;
+        endPoint = { x: data.endX, y: data.endY };
+        
+        player = {
+            x: data.startX, y: data.startY, w: 40, h: 40,
+            vx: 0, vy: 0, onGround: true, health: 3,
+            invincibleTimer: 0, powerUp: false, powerTimer: 0
+        };
+        gameRunning = true;
+        winFlag = false;
+        cameraX = 0;
+        
+        document.getElementById('stageNum').innerText = stage;
+        document.getElementById('healthCount').innerText = player.health;
+        let total = currentCoins.filter(c=>!c.collected).length + currentSpecials.filter(s=>!s.collected).length;
+        document.getElementById('totalCoins').innerHTML = total;
+        let collectedCoins = currentCoins.filter(c=>c.collected).length;
+        let collectedSpecials = currentSpecials.filter(s=>s.collected).length;
+        document.getElementById('coinCount').innerText = collectedCoins + collectedSpecials;
+        updateLoveUI();
+        
+        let storyMsg = "";
+        if(stage===1) storyMsg = "💪 مرحله 1: ایستم از خانه خارج شد تا پول خواستگاری جمع کنه...";
+        else if(stage===5) storyMsg = "🌹 مرحله 5: دسته گل پیدا کرد! مهر عشق بالا رفت!";
+        else if(stage===10) storyMsg = "🍫 مرحله 10: جعبه شکلات! نامزد ایستم عاشق شکلاته!";
+        else if(stage===15) storyMsg = "💎 مرحله 15: گردنبند طلا! چقدر رمانتیک!";
+        else if(stage===20) storyMsg = "💍 مرحله آخر! حلقه ازدواج رو بردار و برو خواستگاری!";
+        else storyMsg = `💖 مرحله ${stage}: سکه جمع کن، از دشمنان فرار کن، به سمت پرچم برو!`;
+        document.getElementById('storyText').innerHTML = `💘 ${storyMsg} 💘`;
+    }
+    
+    function collide(r1,r2){
+        return !(r2.x > r1.x+r1.w || r2.x+r2.w < r1.x || r2.y > r1.y+r1.h || r2.y+r2.h < r1.y);
+    }
+    
+    function takeDamage(){
+        if(!gameRunning || winFlag) return;
+        if(player.invincibleTimer>0) return;
+        if(player.powerUp){
+            player.powerUp=false; player.powerTimer=0;
+            player.invincibleTimer=0.5;
+            return;
+        }
+        player.health--;
+        document.getElementById('healthCount').innerText = player.health;
+        if(player.health<=0){
+            gameRunning=false;
+            alert("💔 ایستم از پا درآمد! دوباره تلاش کن.");
+            return;
+        }
+        player.invincibleTimer=0.8;
+        player.vx *= -0.5;
+        player.vy = -200;
+    }
+    
+    function collectSpecial(item){
+        if(item.collected) return;
+        item.collected = true;
+        lovePercent += item.love;
+        if(lovePercent>100) lovePercent=100;
+        updateLoveUI();
+        document.getElementById('storyText').innerHTML = `🎁 ${item.name} گرفتی! +${item.love}% مهر عشق 🎁`;
+        setTimeout(()=> {
+            if(gameRunning) document.getElementById('storyText').innerHTML = `💘 مرحله ${currentStage}: به سمت پرچم برو! 💘`;
+        }, 2000);
+    }
+    
+    function updatePhysics(dt){
+        if(!gameRunning) return;
+        player.vy += GRAVITY * dt;
+        player.x += player.vx * dt;
+        player.y += player.vy * dt;
+        player.onGround = false;
+        
+        for(let p of currentPlatforms){
+            let pr = {x:player.x, y:player.y, w:player.w, h:player.h};
+            let pr2 = {x:p.x, y:p.y, w:p.w, h:p.h};
+            if(collide(pr,pr2)){
+                if(player.vy >= 0 && (player.y+player.h - player.vy*dt) <= pr2.y+15){
+                    player.y = pr2.y - player.h;
+                    player.vy = 0;
+                    player.onGround = true;
+                }
+                else if(player.vy < 0 && player.y >= pr2.y+pr2.h-10){
+                    player.y = pr2.y + pr2.h;
+                    player.vy = 0;
+                }
+            }
+        }
+        
+        for(let sp of currentSpecials){
+            if(sp.collected) continue;
+            let sr = {x:sp.x,y:sp.y,w:sp.w,h:sp.h};
+            let pr = {x:player.x,y:player.y,w:player.w,h:player.h};
+            if(collide(sr,pr)) collectSpecial(sp);
+        }
+        
+        if(player.y+player.h > H){
+            takeDamage();
+            player.y = H - player.h - 5;
+            player.vy = 0;
+            player.onGround = true;
+        }
+        if(player.y < 0){ player.y = 0; if(player.vy<0) player.vy=0; }
+        if(player.x < 20) player.x = 20;
+        if(player.x > levelWidth - 50) player.x = levelWidth - 50;
+        
+        let flagRect = {x: endPoint.x, y: endPoint.y-50, w: 40, h: 80};
+        let pRect = {x:player.x,y:player.y,w:player.w,h:player.h};
+        if(collide(pRect, flagRect) && !winFlag && gameRunning){
+            if(currentStage < 20){
+                currentStage++;
+                loadStage(currentStage);
+            } else {
+                if(lovePercent >= 100){
+                    // already handled
+                } else {
+                    alert("هنوز مهر عشق کامل نشده! سکه و هدیه بیشتری جمع کن.");
+                }
+            }
+        }
+    }
+    
+    function collectCoins(){
+        for(let c of currentCoins){
+            if(!c.collected){
+                let cr = {x:c.x,y:c.y,w:c.w,h:c.h};
+                let pr = {x:player.x,y:player.y,w:player.w,h:player.h};
+                if(collide(cr,pr)){
+                    c.collected=true;
+                    lovePercent += 0.8;
+                    if(lovePercent>100) lovePercent=100;
+                    updateLoveUI();
+                    let got = currentCoins.filter(c2=>c2.collected).length;
+                    let gotS = currentSpecials.filter(s=>s.collected).length;
+                    document.getElementById('coinCount').innerText = got + gotS;
+                }
+            }
+        }
+    }
+    
+    function updateEnemies(dt){
+        for(let e of currentEnemies){
+            e.x += e.dir * e.speed * dt;
+            if(e.x < 80) e.dir = 1;
+            if(e.x > levelWidth-80) e.dir = -1;
+            let er = {x:e.x,y:e.y,w:e.w,h:e.h};
+            let pr = {x:player.x,y:player.y,w:player.w,h:player.h};
+            if(collide(er,pr)){
+                if(player.powerUp){
+                    currentEnemies.splice(currentEnemies.indexOf(e),1);
+                    player.vy = -280;
+                } else if(player.vy > 0 && player.y+player.h - er.y < 20){
+                    currentEnemies.splice(currentEnemies.indexOf(e),1);
+                    player.vy = -300;
+                } else {
+                    takeDamage();
+                    player.vx = (player.x < e.x ? -180 : 180);
+                    player.vy = -220;
+                }
+            }
+        }
+    }
+    
+    function updatePower(dt){
+        if(player.powerUp){
+            player.powerTimer -= dt;
+            if(player.powerTimer <= 0) player.powerUp = false;
+        }
+        if(player.invincibleTimer > 0) player.invincibleTimer -= dt;
+    }
+    
+    function updateCamera(){
+        let target = player.x + player.w/2 - W/2;
+        target = Math.min(Math.max(target, 0), levelWidth - W);
+        cameraX = target;
+    }
+    
+    let input = {left:false, right:false, jump:false, jumpCd:0};
+    function handleInput(dt){
+        if(!gameRunning || winFlag) return;
+        let acc = 0;
+        if(input.left) acc = -ACC;
+        if(input.right) acc = ACC;
+        if(acc !== 0){
+            player.vx += acc * dt;
+            if(player.vx > MAX_SPEED) player.vx = MAX_SPEED;
+            if(player.vx < -MAX_SPEED) player.vx = -MAX_SPEED;
+        } else {
+            player.vx *= FRICTION;
+            if(Math.abs(player.vx) < 5) player.vx = 0;
+        }
+        if(input.jump && player.onGround && input.jumpCd <= 0){
+            player.vy = JUMP;
+            player.onGround = false;
+            input.jump = false;
+            input.jumpCd = 0.15;
+        }
+        if(input.jumpCd > 0) input.jumpCd -= dt;
+    }
+    
+    window.addEventListener('keydown', (e)=>{
+        let k = e.code;
+        if(k === 'ArrowLeft' || k === 'KeyA'){ input.left=true; e.preventDefault(); }
+        if(k === 'ArrowRight' || k === 'KeyD'){ input.right=true; e.preventDefault(); }
+        if((k === 'ArrowUp' || k === 'Space') && !input.jump && player.onGround && input.jumpCd<=0){
+            input.jump=true;
+            e.preventDefault();
+        }
+    });
+    window.addEventListener('keyup', (e)=>{
+        let k = e.code;
+        if(k === 'ArrowLeft' || k === 'KeyA') input.left=false;
+        if(k === 'ArrowRight' || k === 'KeyD') input.right=false;
+    });
+    
+    document.querySelectorAll('.touch-btn').forEach(btn=>{
+        let act = btn.dataset.action;
+        btn.addEventListener('touchstart', (e)=>{
+            e.preventDefault();
+            if(act === 'left'){ input.left=true; input.right=false; }
+            if(act === 'right'){ input.right=true; input.left=false; }
+            if(act === 'jump' && !input.jump && player.onGround && input.jumpCd<=0) input.jump=true;
+        });
+        btn.addEventListener('touchend', ()=>{
+            if(act === 'left') input.left=false;
+            if(act === 'right') input.right=false;
+        });
+        btn.addEventListener('mousedown', ()=>{
+            if(act === 'left'){ input.left=true; input.right=false; }
+            if(act === 'right'){ input.right=true; input.left=false; }
+            if(act === 'jump' && !input.jump && player.onGround && input.jumpCd<=0) input.jump=true;
+        });
+        btn.addEventListener('mouseup', ()=>{
+            if(act === 'left') input.left=false;
+            if(act === 'right') input.right=false;
+        });
+    });
+    
+    function draw(){
+        ctx.clearRect(0,0,W,H);
+        ctx.fillStyle = "#5c9ce0";
+        ctx.fillRect(0,0,W,H);
+        ctx.fillStyle = "#ffffffcc";
+        for(let i=0;i<2;i++){
+            ctx.beginPath();
+            ctx.ellipse(100 + cameraX*0.2 + i*400, 65, 55, 45, 0, 0, Math.PI*2);
+            ctx.fill();
+        }
+        for(let p of currentPlatforms){
+            let dx = p.x - cameraX;
+            if(dx+p.w < 0 || dx > W) continue;
+            ctx.fillStyle = "#b87c4f";
+            ctx.fillRect(dx, p.y, p.w, p.h);
+            ctx.fillStyle = "#5c9c2e";
+            ctx.fillRect(dx, p.y-5, p.w, 7);
+        }
+        for(let sp of currentSpecials){
+            if(sp.collected) continue;
+            let dx = sp.x - cameraX;
+            if(dx+35 < 0 || dx > W) continue;
+            ctx.fillStyle = "#ff77aa";
+            ctx.fillRect(dx, sp.y, 35, 35);
+            ctx.font = "22px monospace";
+            ctx.fillStyle = "#fff";
+            ctx.fillText("🎁", dx+8, sp.y+28);
+        }
+        for(let c of currentCoins){
+            if(c.collected) continue;
+            let dx = c.x - cameraX;
+            if(dx+14 < 0 || dx > W) continue;
+            ctx.fillStyle = "#f7d44a";
+            ctx.beginPath();
+            ctx.ellipse(dx+7, c.y+7, 9, 11, 0, 0, Math.PI*2);
+            ctx.fill();
+            ctx.fillStyle = "gold";
+            ctx.font = "bold 12px monospace";
+            ctx.fillText("💰", dx+2, c.y+11);
+        }
+        for(let e of currentEnemies){
+            let dx = e.x - cameraX;
+            if(dx+30 < 0 || dx > W) continue;
+            ctx.fillStyle = "#8b5a2b";
+            ctx.fillRect(dx, e.y, 30, 30);
+            ctx.fillStyle = "#fff";
+            ctx.fillRect(dx+6, e.y+8, 6, 6);
+            ctx.fillRect(dx+18, e.y+8, 6, 6);
+            ctx.fillStyle = "#000";
+            ctx.fillRect(dx+7, e.y+10, 3, 3);
+            ctx.fillRect(dx+19, e.y+10, 3, 3);
+        }
+        let px = player.x - cameraX;
+        if(player.invincibleTimer > 0 && (Math.floor(Date.now()/60)%3 === 0)) ctx.globalAlpha = 0.5;
+        if(logoLoaded && playerImage.complete && playerImage.naturalWidth > 0){
+            ctx.drawImage(playerImage, px, player.y, player.w, player.h);
+        } else {
+            ctx.fillStyle = "#ff6633";
+            ctx.fillRect(px, player.y, player.w, player.h);
+            ctx.fillStyle = "#fff";
+            ctx.font = "bold 22px monospace";
+            ctx.fillText("I", px+14, player.y+28);
+        }
+        ctx.globalAlpha = 1;
+        let fx = endPoint.x - cameraX;
+        ctx.fillStyle = "#cc4488";
+        ctx.fillRect(fx, endPoint.y-50, 10, 80);
+        ctx.fillStyle = "gold";
+        ctx.beginPath();
+        ctx.moveTo(fx+10, endPoint.y-50);
+        ctx.lineTo(fx+50, endPoint.y-30);
+        ctx.lineTo(fx+10, endPoint.y-10);
+        ctx.fill();
+        ctx.fillStyle = "white";
+        ctx.font = "bold 20px monospace";
+        ctx.fillText("🏁", fx+18, endPoint.y-22);
+        if(loverLoaded && loverImage.complete && loverImage.naturalWidth > 0){
+            ctx.drawImage(loverImage, W-85, 12, 65, 65);
+            ctx.fillStyle = "#ffccdd";
+            ctx.font = "bold 12px monospace";
+            ctx.fillText("نامزد ایستم", W-80, 90);
+        } else {
+            ctx.fillStyle = "#ff88aa";
+            ctx.beginPath();
+            ctx.arc(W-45, 45, 32, 0, Math.PI*2);
+            ctx.fill();
+            ctx.fillStyle = "white";
+            ctx.font = "26px monospace";
+            ctx.fillText("💕", W-58, 60);
+        }
+    }
+    
+    let last = 0;
+    function loop(now){
+        let dt = Math.min(0.033, (now-last)/1000);
+        if(dt > 0 && gameStarted && gameRunning && !winFlag){
+            handleInput(dt);
+            updatePhysics(dt);
+            updateEnemies(dt);
+            collectCoins();
+            updatePower(dt);
+            updateCamera();
+        }
+        if(gameStarted) draw();
+        last = now;
+        requestAnimationFrame(loop);
+    }
+    
+    function populateSelect(){
+        let sel = document.getElementById('stageSelect');
+        for(let i=1; i<=20; i++) sel.innerHTML += `<option value="${i}">مرحله ${i}</option>`;
+        document.getElementById('gotoStageBtn').onclick = () => {
+            let ns = parseInt(sel.value);
+            if(ns>=1 && ns<=20){
+                currentStage = ns;
+                lovePercent = 0;
+                loadStage(currentStage);
+                updateLoveUI();
+            }
+        };
+        document.getElementById('restartBtn').onclick = () => {
+            lovePercent = 0;
+            currentStage = 1;
+            loadStage(1);
+            updateLoveUI();
+        };
+    }
+    
+    populateSelect();
+})();
+</script>
+</body>
+</html>
